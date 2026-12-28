@@ -3973,7 +3973,7 @@ cmd_setup() {
   write_agent
 
   local SLUG ${PROFILE_KEYS[@]} s
-  local -a PROFILE_DIRS reply targets reopen
+  local -a PROFILE_DIRS reply targets reopen_slugs
   all_slugs
   for s in $reply; do
     profile_load "$s"
@@ -3998,7 +3998,7 @@ cmd_setup() {
         continue
       fi
       quit_app "$PROFILE_BUNDLE_ID" "$PROFILE_APP" || { warn "${PROFILE_APP:t:r} did not quit; skipped."; continue; }
-      reopen+=( "$PROFILE_LAUNCHER" )
+      reopen_slugs+=( "$s" )
     fi
     say "${C_BOLD}== $s${C_RESET}"
     if ! CLAUDE_PROFILES_LOCKED=1 CLAUDE_PROFILES_AUTO=1 zsh "$SELF" build "$s"; then
@@ -4006,9 +4006,9 @@ cmd_setup() {
     fi
   done
   killall Dock 2>/dev/null || true
-  local l
-  for l in $reopen; do
-    open "$l" || true
+  for s in $reopen_slugs; do
+    profile_load "$s"
+    open "${PROFILE_LAUNCHER:-$PROFILE_APP}" || true
   done
   say ""
   say "macOS will prompt once more per copy for microphone / screen recording / accessibility, if it uses them."
